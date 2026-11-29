@@ -1,12 +1,29 @@
 <?php
-// Danh sách điện thoại mẫu để hiển thị trong buổi báo cáo.
+// Đọc danh sách điện thoại từ file dữ liệu dùng chung.
 $products = require __DIR__ . '/../../data/products.php';
-// Lần đầu mở trang, người dùng chưa chọn hãng.
+
+// Lần đầu mở trang, từ khóa và hãng đều để trống.
+$keyword = '';
 $selectedBrand = '';
 
-// Sau khi bấm Lọc, PHP đọc hãng từ đường dẫn.
-if (isset($_GET['brand'])) {
+if (isset($_GET['q']) && is_string($_GET['q'])) {
+    $keyword = trim($_GET['q']);
+}
+
+if (isset($_GET['brand']) && is_string($_GET['brand'])) {
     $selectedBrand = $_GET['brand'];
+}
+
+// Mảng này chứa các điện thoại phù hợp để hiển thị.
+$results = [];
+
+foreach ($products as $product) {
+    $matchBrand = $selectedBrand === '' || $product['brand'] === $selectedBrand;
+    $matchName = $keyword === '' || stripos($product['name'], $keyword) !== false;
+
+    if ($matchBrand && $matchName) {
+        $results[] = $product;
+    }
 }
 ?>
 
@@ -21,9 +38,17 @@ if (isset($_GET['brand'])) {
 
     <h1>Danh sách điện thoại</h1>
 
-    <form method="get">
-        <label for="brand">Chọn hãng điện thoại:</label>
+    <form method="get" action="/products/">
+        <label for="q">Tên điện thoại</label>
+        <input
+            type="search"
+            id="q"
+            name="q"
+            placeholder="Ví dụ: Galaxy"
+            value="<?= htmlspecialchars($keyword) ?>"
+        >
 
+        <label for="brand">Hãng</label>
         <select name="brand" id="brand">
             <option value="">Tất cả hãng</option>
 
@@ -36,18 +61,21 @@ if (isset($_GET['brand'])) {
             </option>
         </select>
 
-        <button type="submit">Lọc</button>
+        <button type="submit">Tìm điện thoại</button>
+        <a href="/products/">Xóa bộ lọc</a>
     </form>
 
-    <?php foreach ($products as $product): ?>
-        <?php if ($selectedBrand === '' || $product['brand'] === $selectedBrand): ?>
-            <article>
-                <h2><?= $product['name'] ?></h2>
-                <p>Hãng: <?= $product['brand'] ?></p>
-                <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
+    <?php if (empty($results)): ?>
+        <p>Không tìm thấy điện thoại phù hợp.</p>
+    <?php endif; ?>
+
+    <?php foreach ($results as $product): ?>
+        <article>
+            <h2><?= htmlspecialchars($product['name']) ?></h2>
+            <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
+            <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
             <a href="/products/detail.php?id=<?= $product['id'] ?>">Xem chi tiết</a>
-            </article>
-        <?php endif; ?>
+        </article>
     <?php endforeach; ?>
 </body>
 </html>
