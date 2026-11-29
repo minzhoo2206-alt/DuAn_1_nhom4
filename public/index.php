@@ -5,9 +5,12 @@
     <title>FOURTECH</title>
 </head>
 <body>
-    <h1>Website bán điện thoại FOURTECH</h1>
-    <p><?php echo "Xin chào, mình là Tín!"; ?></p>
-    <a href="/lien-he/">Liên hệ</a>
-    <a href="/products/">Điện thoại</a>
-</body>
-</html>
+    <?php require __DIR__ . '/../partials/header.php'; ?>
+
+    <main>
+        <h1>Website bán điện thoại FOURTECH</h1>
+        <p><?php echo "Xin chào, mình là Tín!"; ?></p>
+    </main>
+
+    <?php require __DIR__ . '/../partials/footer.php'; ?>
+</body></html>

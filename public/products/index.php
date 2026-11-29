@@ -36,6 +36,7 @@ foreach ($products as $product) {
     <link rel="stylesheet" href="/css/products.css">
 </head>
 <body>
+    <?php require __DIR__ . '/../../partials/header.php'; ?>
     <a href="/">Quay về trang chủ</a>
 
     <h1>Danh sách điện thoại</h1>
@@ -80,5 +81,6 @@ foreach ($products as $product) {
         </article>
     <?php endforeach; ?>
     </div>
+    <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
 </html>

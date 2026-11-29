@@ -5,9 +5,11 @@
     <title>Liên hệ | FOURTECH</title>
 </head>
 <body>
+    <?php require __DIR__ . '/../../partials/header.php'; ?>
     <h1>Liên hệ FOURTECH</h1>
     <p>Bạn cần tư vấn về điện thoại? Hãy liên hệ với cửa hàng FOURTECH.</p>
 
     <a href="/">Quay về trang chủ</a>
+    <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
 </html>

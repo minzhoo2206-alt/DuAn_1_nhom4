@@ -26,6 +26,7 @@ if ($product === null) {
     <title>Chi tiết điện thoại | FOURTECH</title>
 </head>
 <body>
+    <?php require __DIR__ . '/../../partials/header.php'; ?>
     <a href="/products/">Quay về danh sách điện thoại</a>
 
     <?php if ($product === null): ?>
@@ -35,5 +36,6 @@ if ($product === null) {
         <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
         <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
     <?php endif; ?>
+    <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
 </html>
