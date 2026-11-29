@@ -32,6 +32,8 @@ foreach ($products as $product) {
 <head>
     <meta charset="UTF-8">
     <title>Điện thoại | FOURTECH</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/products.css">
 </head>
 <body>
     <a href="/">Quay về trang chủ</a>
@@ -68,7 +70,7 @@ foreach ($products as $product) {
     <?php if (empty($results)): ?>
         <p>Không tìm thấy điện thoại phù hợp.</p>
     <?php endif; ?>
-
+        <div class="product-list">
     <?php foreach ($results as $product): ?>
         <article>
             <h2><?= htmlspecialchars($product['name']) ?></h2>
@@ -77,5 +79,6 @@ foreach ($products as $product) {
             <a href="/products/detail.php?id=<?= $product['id'] ?>">Xem chi tiết</a>
         </article>
     <?php endforeach; ?>
+    </div>
 </body>
 </html>

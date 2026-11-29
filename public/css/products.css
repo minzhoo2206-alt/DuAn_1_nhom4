@@ -1,0 +1,58 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    font-family: Arial, sans-serif;
+    color: #203040;
+    background-color: #f4f6f8;
+}
+
+a {
+    color: #125685;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+input, select, button {
+    padding: 8px 12px;
+    font: inherit;
+}
+
+button {
+    border: 0;
+    border-radius: 5px;
+    background-color: #125685;
+    color: white;
+    cursor: pointer;
+}
+
+/* Các thẻ điện thoại nằm cạnh nhau khi màn hình đủ rộng. */
+.product-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.product-list article {
+    width: 260px;
+    max-width: 100%;
+    padding: 16px;
+    border: 1px solid #d4dce2;
+    border-radius: 8px;
+    background-color: white;
+}
+
+.product-list h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
