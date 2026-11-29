@@ -17,6 +17,21 @@ foreach ($products as $item) {
 if ($product === null) {
     http_response_code(404);
 }
+if ($product !== null) {
+    $variants = $product['variants'];
+
+    // Khi khách vừa mở trang, chọn phiên bản đầu tiên của máy.
+    $selectedCode = array_key_first($variants);
+
+    // Nếu khách đã chọn một phiên bản có trong danh sách, dùng mã đó.
+    $codeFromUrl = $_GET['variant'] ?? '';
+
+    if (is_string($codeFromUrl) && isset($variants[$codeFromUrl])) {
+        $selectedCode = $codeFromUrl;
+    }
+
+    $selectedVariant = $variants[$selectedCode];
+}
 ?>
 
 <!DOCTYPE html>
@@ -35,8 +50,25 @@ if ($product === null) {
     <?php else: ?>
         <h1><?= htmlspecialchars($product['name']) ?></h1>
         <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
-        <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
-    <?php endif; ?>
+<form method="get" action="/products/detail.php">
+    <!-- Giữ ID để khi đổi phiên bản, trang vẫn mở đúng điện thoại. -->
+    <input type="hidden" name="id" value="<?= $product['id'] ?>">
+
+    <label for="variant">Chọn dung lượng và màu:</label>
+    <select id="variant" name="variant">
+        <?php foreach ($variants as $code => $variant): ?>
+            <option value="<?= htmlspecialchars($code) ?>"
+                <?php if ($code === $selectedCode) echo 'selected'; ?>>
+                <?= htmlspecialchars($variant['storage']) ?> -
+                <?= htmlspecialchars($variant['color']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <button type="submit">Xem giá</button>
+</form>
+
+<p>Giá: <?= number_format($selectedVariant['price'], 0, ',', '.') ?> đ</p>    <?php endif; ?>
     <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
 </html>
