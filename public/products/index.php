@@ -1,18 +1,6 @@
 <?php
 // Danh sách điện thoại mẫu để hiển thị trong buổi báo cáo.
-$products = [
-    [
-        'name' => 'Samsung Galaxy A55',
-        'brand' => 'Samsung',
-        'price' => 8990000
-    ],
-    [
-        'name' => 'iPhone 15',
-        'brand' => 'Apple',
-        'price' => 15990000
-    ]
-];
-
+$products = require __DIR__ . '/../../data/products.php';
 // Lần đầu mở trang, người dùng chưa chọn hãng.
 $selectedBrand = '';
 
@@ -57,6 +45,7 @@ if (isset($_GET['brand'])) {
                 <h2><?= $product['name'] ?></h2>
                 <p>Hãng: <?= $product['brand'] ?></p>
                 <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
+            <a href="/products/detail.php?id=<?= $product['id'] ?>">Xem chi tiết</a>
             </article>
         <?php endif; ?>
     <?php endforeach; ?>
