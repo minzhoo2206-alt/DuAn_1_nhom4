@@ -24,6 +24,7 @@ if ($product === null) {
 <head>
     <meta charset="UTF-8">
     <title>Chi tiết điện thoại | FOURTECH</title>
+    <link rel="stylesheet" href="/css/layout.css">
 </head>
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>

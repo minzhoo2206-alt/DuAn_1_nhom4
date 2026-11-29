@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>FOURTECH</title>
+    <link rel="stylesheet" href="/css/layout.css">
 </head>
 <body>
     <?php require __DIR__ . '/../partials/header.php'; ?>
