@@ -11,6 +11,16 @@
     <main>
         <h1>Website bán điện thoại FOURTECH</h1>
         <p><?php echo "Xin chào, mình là Tín!"; ?></p>
+        <form action="/products/" method="get">
+    <label for="home-search">Tìm điện thoại theo tên</label>
+    <input
+        type="search"
+        id="home-search"
+        name="q"
+        placeholder="Ví dụ: Samsung Galaxy A55"
+    >
+    <button type="submit">Tìm điện thoại</button>
+</form>
     </main>
 
     <?php require __DIR__ . '/../partials/footer.php'; ?>
