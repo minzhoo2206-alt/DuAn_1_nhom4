@@ -1,6 +1,8 @@
 <?php
 // Session giúp giữ giỏ hàng khi khách chuyển trang hoặc nhấn F5.
 session_start();
+$cartMessage = $_SESSION['cart_message'] ?? '';
+unset($_SESSION['cart_message']);
 
 $products = require __DIR__ . '/../../data/products.php';
 
@@ -26,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'remove') {
             // Xóa đúng phiên bản mà khách vừa chọn.
             unset($_SESSION['cart'][$code]);
+            $_SESSION['cart_message'] = 'Đã xóa sản phẩm khỏi giỏ hàng.';
         } else {
             // Đọc số lượng mới từ ô nhập.
             $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
@@ -36,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $_SESSION['cart'][$code] = $quantity;
+            $_SESSION['cart_message'] = 'Đã cập nhật số lượng sản phẩm.';
         }
 
         // Tải lại giỏ để hiển thị số lượng và tổng tiền mới.
@@ -90,6 +94,9 @@ $total = 0;
 
     <main>
         <h1>Giỏ hàng</h1>
+        <?php if ($cartMessage !== ''): ?>
+            <p role="status"><?= htmlspecialchars($cartMessage) ?></p>
+        <?php endif; ?>
 
         <?php if ($error !== ''): ?>
             <p><?= htmlspecialchars($error) ?></p>
