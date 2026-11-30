@@ -39,7 +39,12 @@ if ($order === null) {
             <p>Trạng thái: <?= htmlspecialchars($order['status']) ?></p>
             <p>Người nhận: <?= htmlspecialchars($order['name']) ?></p>
             <p>Số điện thoại: <?= htmlspecialchars($order['phone']) ?></p>
-            <p>Địa chỉ: <?= htmlspecialchars($order['address']) ?></p>
+            <?php if (($order['delivery_method'] ?? 'delivery') === 'pickup'): ?>
+                <p>Cách nhận hàng: Nhận tại cửa hàng</p>
+            <?php else: ?>
+                <p>Cách nhận hàng: Giao tận nơi</p>
+                <p>Địa chỉ: <?= htmlspecialchars($order['address']) ?></p>
+        <?php endif; ?>
             <p>Thanh toán: <?= htmlspecialchars($order['payment']) ?></p>
 
             <h2>Sản phẩm đã đặt</h2>
@@ -58,8 +63,10 @@ if ($order === null) {
                     Tổng tiền hàng: <?= number_format($order['total'], 0, ',', '.') ?> đ
                 </strong>
             </p>
-            <p>Phí giao hàng: chờ cửa hàng xác nhận.</p>
-        <?php endif; ?>
+            <?php if (($order['delivery_method'] ?? 'delivery') === 'delivery'): ?>
+                <p>Phí giao hàng: chờ cửa hàng xác nhận.</p>
+            <?php endif; ?>        
+            <?php endif; ?>
 
         <a href="/products/">Tiếp tục xem điện thoại</a>
     </main>

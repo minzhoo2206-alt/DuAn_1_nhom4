@@ -34,6 +34,7 @@ foreach ($products as $product) {
 $name = '';
 $phone = '';
 $address = '';
+$deliveryMethod = 'delivery';
 $errors = [];
 $validReceiver = false;
 
@@ -52,8 +53,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
         $errors[] = 'Số điện thoại cần có 10 chữ số và bắt đầu bằng 0.';
     }
 
+    $deliveryMethod = $_POST['delivery_method'] ?? 'delivery';
+
+    if ($deliveryMethod === 'pickup') {
+        // Khách tự đến lấy máy nên đơn không cần lưu địa chỉ giao.
+        $address = '';
+    } elseif ($deliveryMethod === 'delivery') {
     if ($address === '') {
-        $errors[] = 'Bạn hãy nhập địa chỉ nhận hàng.';
+        $errors[] = 'Bạn hãy nhập địa chỉ để cửa hàng giao máy.';
+    }
+    } else {
+        $errors[] = 'Bạn hãy chọn cách nhận hàng hợp lệ.';
     }
 
     $validReceiver = empty($errors);
@@ -68,9 +78,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
             'name' => $name,
             'phone' => $phone,
             'address' => $address,
+            'delivery_method' => $deliveryMethod,
             'items' => $orderItems,
             'total' => $total,
-            'payment' => 'Thanh toán khi nhận hàng (COD)',
+            'payment' => $deliveryMethod === 'pickup'
+                ? 'Thanh toán tại cửa hàng'
+                : 'Thanh toán khi nhận hàng (COD)',
             'status' => 'Chờ xác nhận'
         ];
 
@@ -131,6 +144,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
             <?php endif; ?>
 
             <form action="/checkout/" method="post">
+                <fieldset>
+                    <legend>Cách nhận hàng</legend>
+
+                    <label>
+                        <input type="radio" name="delivery_method" value="delivery"
+                            <?php if ($deliveryMethod === 'delivery') echo 'checked'; ?>>
+                            Giao tận nơi
+                    </label>
+
+                    <label>
+                        <input type="radio" name="delivery_method" value="pickup"
+                            <?php if ($deliveryMethod === 'pickup') echo 'checked'; ?>>
+                            Nhận tại cửa hàng
+                    </label>
+                </fieldset>
                 <p>
                     <label for="name">Họ tên người nhận</label><br>
                     <input type="text" id="name" name="name"
@@ -144,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
                 </p>
 
                 <p>
-                    <label for="address">Địa chỉ nhận hàng</label><br>
+                    <label for="address">Địa chỉ nhận hàng (chỉ cần khi giao tận nơi)</label><br>
                     <textarea id="address" name="address" rows="3"><?= htmlspecialchars($address) ?></textarea>
                 </p>
 
@@ -154,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
 
                 <?php if ($validReceiver): ?>
                     <button type="submit" name="action" value="place_order">
-                        Đặt hàng COD
+                        Xác nhận đặt hàng
                     </button>
                 <?php endif; ?>
             </form>
