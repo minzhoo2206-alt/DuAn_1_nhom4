@@ -136,6 +136,7 @@ $total = 0;
             <?php endforeach; ?>
 
             <p><strong>Tổng giỏ hàng: <?= number_format($total, 0, ',', '.') ?> đ</strong></p>
+            <a href="/checkout/">Tiến hành đặt hàng</a>
         <?php endif; ?>
 
         <a href="/products/">Tiếp tục xem điện thoại</a>
