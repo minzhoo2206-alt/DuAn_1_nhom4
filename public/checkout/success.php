@@ -30,8 +30,11 @@ if ($order === null) {
             <h1>Không tìm thấy đơn hàng</h1>
             <p>Hãy kiểm tra lại mã đơn trong đường dẫn.</p>
         <?php else: ?>
+        <?php if ($order['status'] === 'Đã hủy'): ?>
+            <h1>Đơn hàng đã hủy</h1>
+        <?php else: ?>
             <h1>Đặt hàng thành công</h1>
-
+        <?php endif; ?>
             <p>Mã đơn: <strong><?= htmlspecialchars($orderCode) ?></strong></p>
             <p>Trạng thái: <?= htmlspecialchars($order['status']) ?></p>
             <p>Người nhận: <?= htmlspecialchars($order['name']) ?></p>
