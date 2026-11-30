@@ -5,6 +5,7 @@ $products = require __DIR__ . '/../../data/products.php';
 // Đọc ID trên đường dẫn. Ví dụ: detail.php?id=2
 $id = $_GET['id'] ?? '';
 $product = null;
+$selectedCode = '';
 
 // Tìm điện thoại có ID trùng với ID người dùng đã chọn.
 foreach ($products as $item) {
