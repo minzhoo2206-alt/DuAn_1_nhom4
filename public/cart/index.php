@@ -135,7 +135,10 @@ $total = 0;
                             </label>
 
                             <button type="submit" name="action" value="update">Cập nhật</button>
-                            <button type="submit" name="action" value="remove" formnovalidate>Xóa</button>
+                            <button type="submit" name="action" value="remove" formnovalidate
+                                onclick="return confirm('Bạn muốn xóa phiên bản điện thoại này khỏi giỏ hàng?')">
+                            Xóa
+                            </button>
                         </form>
                         <p>Thành tiền: <?= number_format($subtotal, 0, ',', '.') ?> đ</p>
                     </article>
