@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 // Lấy danh sách điện thoại từ file dữ liệu dùng chung.
 $products = require __DIR__ . '/../../data/products.php';
 
