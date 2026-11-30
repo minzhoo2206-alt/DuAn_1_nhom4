@@ -14,6 +14,39 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'] ?? '';
     $code = $_POST['variant'] ?? '';
+        // Nút "Thêm vào giỏ" ở trang chi tiết dùng thao tác mặc định là add.
+    $action = $_POST['action'] ?? 'add';
+
+    if ($action === 'update' || $action === 'remove') {
+        if (!is_string($code) || !isset($_SESSION['cart'][$code])) {
+            http_response_code(400);
+            exit('Phiên bản này không có trong giỏ hàng.');
+        }
+
+        if ($action === 'remove') {
+            // Xóa đúng phiên bản mà khách vừa chọn.
+            unset($_SESSION['cart'][$code]);
+        } else {
+            // Đọc số lượng mới từ ô nhập.
+            $quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
+
+            if ($quantity === false || $quantity === null || $quantity < 1) {
+                http_response_code(400);
+                exit('Số lượng phải là số nguyên từ 1 trở lên.');
+            }
+
+            $_SESSION['cart'][$code] = $quantity;
+        }
+
+        // Tải lại giỏ để hiển thị số lượng và tổng tiền mới.
+        header('Location: /cart/', true, 303);
+        exit;
+    }
+
+    if ($action !== 'add') {
+        http_response_code(400);
+        exit('Thao tác không hợp lệ.');
+    }
 
     foreach ($products as $product) {
         if ((string) $product['id'] === $id
@@ -81,8 +114,18 @@ $total = 0;
                         <p>Phiên bản: <?= htmlspecialchars($variant['storage']) ?>
                             – <?= htmlspecialchars($variant['color']) ?></p>
                         <p>Đơn giá: <?= number_format($variant['price'], 0, ',', '.') ?> đ</p>
-                        <p>Số lượng: <?= $quantity ?></p>
-                        <p>Thành tiền: <?= number_format($subtotal, 0, ',', '.') ?> đ</p>
+<form method="post" action="/cart/">
+    <input type="hidden" name="variant" value="<?= htmlspecialchars($code) ?>">
+
+    <label>
+        Số lượng:
+        <input type="number" name="quantity" min="1" step="1"
+               value="<?= $quantity ?>" required>
+    </label>
+
+    <button type="submit" name="action" value="update">Cập nhật</button>
+    <button type="submit" name="action" value="remove" formnovalidate>Xóa</button>
+</form>                        <p>Thành tiền: <?= number_format($subtotal, 0, ',', '.') ?> đ</p>
                     </article>
                 <?php endforeach; ?>
             <?php endforeach; ?>
