@@ -31,6 +31,33 @@ foreach ($products as $product) {
         $total += $subtotal;
     }
 }
+$name = '';
+$phone = '';
+$address = '';
+$errors = [];
+$validReceiver = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
+    // Đọc ba ô khách vừa nhập và bỏ khoảng trắng ở hai đầu.
+    $name = trim(filter_input(INPUT_POST, 'name') ?? '');
+    $phone = trim(filter_input(INPUT_POST, 'phone') ?? '');
+    $address = trim(filter_input(INPUT_POST, 'address') ?? '');
+
+    if ($name === '') {
+        $errors[] = 'Bạn hãy nhập họ tên người nhận.';
+    }
+
+    // Quy ước cho bản demo: số điện thoại gồm 10 chữ số, bắt đầu bằng 0.
+    if (!preg_match('/^0[0-9]{9}$/', $phone)) {
+        $errors[] = 'Số điện thoại cần có 10 chữ số và bắt đầu bằng 0.';
+    }
+
+    if ($address === '') {
+        $errors[] = 'Bạn hãy nhập địa chỉ nhận hàng.';
+    }
+
+    $validReceiver = empty($errors);
+}
 ?>
 
 <!DOCTYPE html>
@@ -67,6 +94,40 @@ foreach ($products as $product) {
             <?php endforeach; ?>
 
             <p><strong>Tổng tiền hàng: <?= number_format($total, 0, ',', '.') ?> đ</strong></p>
+            <h2>Thông tin người nhận</h2>
+
+<?php if (!empty($errors)): ?>
+    <ul>
+        <?php foreach ($errors as $error): ?>
+            <li><?= htmlspecialchars($error) ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+
+<form action="/checkout/" method="post">
+    <p>
+        <label for="name">Họ tên người nhận</label><br>
+        <input type="text" id="name" name="name"
+               value="<?= htmlspecialchars($name) ?>">
+    </p>
+
+    <p>
+        <label for="phone">Số điện thoại</label><br>
+        <input type="tel" id="phone" name="phone"
+               value="<?= htmlspecialchars($phone) ?>">
+    </p>
+
+    <p>
+        <label for="address">Địa chỉ nhận hàng</label><br>
+        <textarea id="address" name="address" rows="3"><?= htmlspecialchars($address) ?></textarea>
+    </p>
+
+    <button type="submit">Kiểm tra thông tin</button>
+</form>
+
+<?php if ($validReceiver): ?>
+    <p>Thông tin người nhận hợp lệ.</p>
+<?php endif; ?>
             <a href="/cart/">Quay lại chỉnh giỏ hàng</a>
         <?php endif; ?>
     </main>
