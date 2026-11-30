@@ -11,3 +11,4 @@ $routes->addRoute('GET', '/health', [
 ]);
 
 require __DIR__ . '/admin-local.php';
+require __DIR__ . '/media-local.php';
