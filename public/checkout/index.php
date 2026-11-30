@@ -105,12 +105,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Xác nhận đơn hàng | FOURTECH</title>
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/checkout.css">
 </head>
 
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>
 
-    <main>
+    <main class="checkout">
         <h1>Xác nhận đơn hàng</h1>
 
         <?php if (empty($orderItems)): ?>
