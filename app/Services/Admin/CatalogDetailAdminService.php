@@ -8,7 +8,19 @@ final class CatalogDetailAdminService {
     public static function text(mixed $v,int $max): string {if(!is_string($v)||strlen($v)>$max||!preg_match('//u',$v))throw new InvalidArgumentException('Dữ liệu văn bản không hợp lệ.');return trim($v);}
     public static function number(mixed $v,int $min,int $max): int {if(!is_string($v)&&!is_int($v))throw new InvalidArgumentException('Số không hợp lệ.');$n=filter_var($v,FILTER_VALIDATE_INT,['options'=>['min_range'=>$min,'max_range'=>$max]]);if($n===false)throw new InvalidArgumentException('Số ngoài giới hạn.');return $n;}
     public static function uuid(): string {$b=random_bytes(16);$b[6]=chr((ord($b[6])&15)|64);$b[8]=chr((ord($b[8])&63)|128);return vsprintf('%s%s-%s-%s-%s-%s%s%s',str_split(bin2hex($b),4));}
-    private static function date(mixed $v): string {$s=self::text($v,16);$d=\DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$s);if(!$d||$d->format('Y-m-d\TH:i')!==$s)throw new InvalidArgumentException('Ngày khuyến mãi không hợp lệ.');return $d->format('Y-m-d H:i:s');}
+    /** Admin inputs are Vietnam local time; DATETIME values are stored as UTC. */
+    private static function date(mixed $v): string {
+        $s=self::text($v,16);
+        $d=\DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$s,new \DateTimeZone('Asia/Ho_Chi_Minh'));
+        if(!$d||$d->format('Y-m-d\TH:i')!==$s)throw new InvalidArgumentException('Ngày khuyến mãi không hợp lệ.');
+        return $d->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
+    /** Read UTC DATETIME back into the datetime-local form in Vietnam time. */
+    public static function dateForForm(?string $value): string {
+        if($value===null||$value==='')return '';
+        return (new \DateTimeImmutable($value,new \DateTimeZone('UTC')))
+            ->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d\TH:i');
+    }
     public static function config(array $in): array {
         $price=self::number($in['list_price']??null,1,999999999999);$saleRaw=self::text($in['sale_price']??'',12);$sale=$saleRaw===''?null:self::number($saleRaw,1,$price);
         $start=self::text($in['sale_starts_at']??'',16);$end=self::text($in['sale_ends_at']??'',16);

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /** @var array $product @var array $configurations @var array $variants @var array $colors @var array $images */
 /** @var bool $canWrite @var bool $ready @var string $token @var string $error @var string $success */
-$pageTitle='Chi tiết catalog';$e=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');$url='/admin/products/'.(int)$product['id'].'/catalog';$field='rounded border p-2 w-full';$btn='rounded bg-blue-600 px-4 py-2 text-white';$date=static fn($v)=>$v?str_replace(' ','T',substr((string)$v,0,16)):'';$money=static fn($v)=>number_format((float)$v,0,'.',' ');
+$pageTitle='Chi tiết catalog';$e=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');$url='/admin/products/'.(int)$product['id'].'/catalog';$field='rounded border p-2 w-full';$btn='rounded bg-blue-600 px-4 py-2 text-white';$date=static fn($v)=>\App\Services\Admin\CatalogDetailAdminService::dateForForm($v);$money=static fn($v)=>number_format((float)$v,0,'.',' ');
 $hidden=static function(string $action,int $id)use($e,$token){?><input type="hidden" name="token" value="<?= $e($token) ?>"><input type="hidden" name="action" value="<?= $e($action) ?>"><input type="hidden" name="id" value="<?= $id ?>"><?php };ob_start();
 ?>
 <a href="/admin/products" class="text-blue-700">← Danh sách sản phẩm</a>
@@ -18,8 +18,8 @@ $hidden=static function(string $action,int $id)use($e,$token){?><input type="hid
 <label>RAM (GB)<input class="<?= $field ?>" type="number" min="1" max="65535" name="ram_gb" required value="<?= $e($c['ram_gb']) ?>"></label>
 <label>Giá niêm yết<input class="<?= $field ?>" type="number" min="1" max="999999999999" name="list_price" required value="<?= $e($c['list_price']===''?'':(string)(int)$c['list_price']) ?>"></label>
 <label>Giá khuyến mãi<input class="<?= $field ?>" type="number" min="1" name="sale_price" value="<?= $e($c['sale_price']===null?'':(string)(int)$c['sale_price']) ?>"></label>
-<label>Bắt đầu KM<input class="<?= $field ?>" type="datetime-local" name="sale_starts_at" value="<?= $e($date($c['sale_starts_at'])) ?>"></label>
-<label>Kết thúc KM<input class="<?= $field ?>" type="datetime-local" name="sale_ends_at" value="<?= $e($date($c['sale_ends_at'])) ?>"></label>
+<label>Bắt đầu KM (giờ VN)<input class="<?= $field ?>" type="datetime-local" name="sale_starts_at" value="<?= $e($date($c['sale_starts_at'])) ?>"></label>
+<label>Kết thúc KM (giờ VN)<input class="<?= $field ?>" type="datetime-local" name="sale_ends_at" value="<?= $e($date($c['sale_ends_at'])) ?>"></label>
 <label>Trạng thái<select class="<?= $field ?>" name="is_active"><option value="1" <?= (int)$c['is_active']===1?'selected':'' ?>>Hoạt động</option><option value="0" <?= (int)$c['is_active']===0?'selected':'' ?>>Ngừng</option></select></label><div class="self-end"><button class="<?= $btn ?>">Lưu cấu hình</button></div></form>
 <?php else:?><p><?= (int)$c['storage_gb'] ?>GB / <?= (int)$c['ram_gb'] ?>GB · <?= $money($c['list_price']) ?> đ<?= $c['sale_price']!==null?' · KM '.$money($c['sale_price']).' đ':'' ?> · <?= (int)$c['is_active']?'Hoạt động':'Ngừng' ?></p><?php endif;?></div><?php endforeach;?>
 <?php if(!$configurations&&!$canWrite):?><p>Chưa có cấu hình.</p><?php endif;?></section>
