@@ -5,5 +5,6 @@
         <a href="/">Trang chủ</a>
         <a href="/products/">Điện thoại</a>
         <a href="/lien-he/">Liên hệ</a>
+        <a href="/cart/">Giỏ hàng</a>
     </nav>
 </header>

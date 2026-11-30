@@ -66,6 +66,12 @@ if ($product !== null) {
     </select>
 
     <button type="submit">Xem giá</button>
+        <button type="submit">Xem giá</button>
+
+    <button type="submit" formaction="/cart/" formmethod="post">
+        Thêm vào giỏ
+    </button>
+</form>
 </form>
 
 <p>Giá: <?= number_format($selectedVariant['price'], 0, ',', '.') ?> đ</p>    <?php endif; ?>
