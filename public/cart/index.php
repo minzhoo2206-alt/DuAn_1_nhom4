@@ -14,7 +14,7 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'] ?? '';
     $code = $_POST['variant'] ?? '';
-        // Nút "Thêm vào giỏ" ở trang chi tiết dùng thao tác mặc định là add.
+    // Nút "Thêm vào giỏ" ở trang chi tiết dùng thao tác mặc định là add.
     $action = $_POST['action'] ?? 'add';
 
     if ($action === 'update' || $action === 'remove') {
@@ -49,9 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     foreach ($products as $product) {
-        if ((string) $product['id'] === $id
+        if (
+            (string) $product['id'] === $id
             && is_string($code)
-            && isset($product['variants'][$code])) {
+            && isset($product['variants'][$code])
+        ) {
 
             // Mỗi mã phiên bản có số lượng riêng.
             if (!isset($_SESSION['cart'][$code])) {
@@ -75,12 +77,14 @@ $total = 0;
 
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Giỏ hàng | FOURTECH</title>
     <link rel="stylesheet" href="/css/layout.css">
 </head>
+
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>
 
@@ -114,18 +118,19 @@ $total = 0;
                         <p>Phiên bản: <?= htmlspecialchars($variant['storage']) ?>
                             – <?= htmlspecialchars($variant['color']) ?></p>
                         <p>Đơn giá: <?= number_format($variant['price'], 0, ',', '.') ?> đ</p>
-<form method="post" action="/cart/">
-    <input type="hidden" name="variant" value="<?= htmlspecialchars($code) ?>">
+                        <form method="post" action="/cart/">
+                            <input type="hidden" name="variant" value="<?= htmlspecialchars($code) ?>">
 
-    <label>
-        Số lượng:
-        <input type="number" name="quantity" min="1" step="1"
-               value="<?= $quantity ?>" required>
-    </label>
+                            <label>
+                                Số lượng:
+                                <input type="number" name="quantity" min="1" step="1"
+                                    value="<?= $quantity ?>" required>
+                            </label>
 
-    <button type="submit" name="action" value="update">Cập nhật</button>
-    <button type="submit" name="action" value="remove" formnovalidate>Xóa</button>
-</form>                        <p>Thành tiền: <?= number_format($subtotal, 0, ',', '.') ?> đ</p>
+                            <button type="submit" name="action" value="update">Cập nhật</button>
+                            <button type="submit" name="action" value="remove" formnovalidate>Xóa</button>
+                        </form>
+                        <p>Thành tiền: <?= number_format($subtotal, 0, ',', '.') ?> đ</p>
                     </article>
                 <?php endforeach; ?>
             <?php endforeach; ?>
@@ -138,4 +143,5 @@ $total = 0;
 
     <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
+
 </html>
