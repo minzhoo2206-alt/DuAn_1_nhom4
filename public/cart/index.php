@@ -121,8 +121,18 @@ $total = 0;
                     ?>
 
                     <article>
-                        <h2><?= htmlspecialchars($product['name']) ?></h2>
-                        <p>Phiên bản: <?= htmlspecialchars($variant['storage']) ?>
+                <?php
+                $detailUrl = '/products/detail.php?' . http_build_query([
+                    'id' => $product['id'],
+                    'variant' => $code,
+                ]);
+                ?>
+                <h2>
+                    <a href="<?= htmlspecialchars($detailUrl) ?>">
+                        <?= htmlspecialchars($product['name']) ?>
+                    </a>
+                </h2>                        
+                <p>Phiên bản: <?= htmlspecialchars($variant['storage']) ?>
                             – <?= htmlspecialchars($variant['color']) ?></p>
                         <p>Đơn giá: <?= number_format($variant['price'], 0, ',', '.') ?> đ</p>
                         <form method="post" action="/cart/">
