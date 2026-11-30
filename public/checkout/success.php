@@ -1,0 +1,66 @@
+<?php
+session_start();
+
+// Lấy mã đơn từ đường dẫn và tìm trong phiên của khách hiện tại.
+$orderCode = $_GET['code'] ?? '';
+$order = null;
+
+if (is_string($orderCode) && isset($_SESSION['orders'][$orderCode])) {
+    $order = $_SESSION['orders'][$orderCode];
+}
+
+if ($order === null) {
+    http_response_code(404);
+}
+?>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kết quả đặt hàng | FOURTECH</title>
+    <link rel="stylesheet" href="/css/layout.css">
+</head>
+<body>
+    <?php require __DIR__ . '/../../partials/header.php'; ?>
+
+    <main>
+        <?php if ($order === null): ?>
+            <h1>Không tìm thấy đơn hàng</h1>
+            <p>Hãy kiểm tra lại mã đơn trong đường dẫn.</p>
+        <?php else: ?>
+            <h1>Đặt hàng thành công</h1>
+
+            <p>Mã đơn: <strong><?= htmlspecialchars($orderCode) ?></strong></p>
+            <p>Trạng thái: <?= htmlspecialchars($order['status']) ?></p>
+            <p>Người nhận: <?= htmlspecialchars($order['name']) ?></p>
+            <p>Số điện thoại: <?= htmlspecialchars($order['phone']) ?></p>
+            <p>Địa chỉ: <?= htmlspecialchars($order['address']) ?></p>
+            <p>Thanh toán: <?= htmlspecialchars($order['payment']) ?></p>
+
+            <h2>Sản phẩm đã đặt</h2>
+            <?php foreach ($order['items'] as $item): ?>
+                <p>
+                    <?= htmlspecialchars($item['name']) ?>,
+                    <?= htmlspecialchars($item['storage']) ?> –
+                    <?= htmlspecialchars($item['color']) ?>,
+                    số lượng <?= $item['quantity'] ?>:
+                    <?= number_format($item['subtotal'], 0, ',', '.') ?> đ
+                </p>
+            <?php endforeach; ?>
+
+            <p>
+                <strong>
+                    Tổng tiền hàng: <?= number_format($order['total'], 0, ',', '.') ?> đ
+                </strong>
+            </p>
+            <p>Phí giao hàng: chờ cửa hàng xác nhận.</p>
+        <?php endif; ?>
+
+        <a href="/products/">Tiếp tục xem điện thoại</a>
+    </main>
+
+    <?php require __DIR__ . '/../../partials/footer.php'; ?>
+</body>
+</html>

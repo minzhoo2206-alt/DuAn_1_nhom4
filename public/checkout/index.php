@@ -57,17 +57,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
     }
 
     $validReceiver = empty($errors);
+    // Chỉ tạo đơn khi khách bấm nút Đặt hàng và thông tin đã hợp lệ.
+    $action = $_POST['action'] ?? 'check';
+
+    if ($action === 'place_order' && $validReceiver) {
+        $orderCode = 'FT-' . strtoupper(bin2hex(random_bytes(4)));
+
+        // Lưu lại thông tin và giá tại thời điểm đặt hàng.
+        $_SESSION['orders'][$orderCode] = [
+            'name' => $name,
+            'phone' => $phone,
+            'address' => $address,
+            'items' => $orderItems,
+            'total' => $total,
+            'payment' => 'Thanh toán khi nhận hàng (COD)',
+            'status' => 'Chờ xác nhận'
+        ];
+
+        // Đơn đã lưu xong, lúc này mới làm trống giỏ.
+        $_SESSION['cart'] = [];
+
+        // Chuyển sang trang kết quả để nhấn F5 không gửi lại form.
+        header('Location: /checkout/success.php?code=' . $orderCode, true, 303);
+        exit;
+    }
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Xác nhận đơn hàng | FOURTECH</title>
     <link rel="stylesheet" href="/css/layout.css">
 </head>
+
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>
 
@@ -96,42 +122,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($orderItems)) {
             <p><strong>Tổng tiền hàng: <?= number_format($total, 0, ',', '.') ?> đ</strong></p>
             <h2>Thông tin người nhận</h2>
 
-<?php if (!empty($errors)): ?>
-    <ul>
-        <?php foreach ($errors as $error): ?>
-            <li><?= htmlspecialchars($error) ?></li>
-        <?php endforeach; ?>
-    </ul>
-<?php endif; ?>
+            <?php if (!empty($errors)): ?>
+                <ul>
+                    <?php foreach ($errors as $error): ?>
+                        <li><?= htmlspecialchars($error) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
 
-<form action="/checkout/" method="post">
-    <p>
-        <label for="name">Họ tên người nhận</label><br>
-        <input type="text" id="name" name="name"
-               value="<?= htmlspecialchars($name) ?>">
-    </p>
+            <form action="/checkout/" method="post">
+                <p>
+                    <label for="name">Họ tên người nhận</label><br>
+                    <input type="text" id="name" name="name"
+                        value="<?= htmlspecialchars($name) ?>">
+                </p>
 
-    <p>
-        <label for="phone">Số điện thoại</label><br>
-        <input type="tel" id="phone" name="phone"
-               value="<?= htmlspecialchars($phone) ?>">
-    </p>
+                <p>
+                    <label for="phone">Số điện thoại</label><br>
+                    <input type="tel" id="phone" name="phone"
+                        value="<?= htmlspecialchars($phone) ?>">
+                </p>
 
-    <p>
-        <label for="address">Địa chỉ nhận hàng</label><br>
-        <textarea id="address" name="address" rows="3"><?= htmlspecialchars($address) ?></textarea>
-    </p>
+                <p>
+                    <label for="address">Địa chỉ nhận hàng</label><br>
+                    <textarea id="address" name="address" rows="3"><?= htmlspecialchars($address) ?></textarea>
+                </p>
 
-    <button type="submit">Kiểm tra thông tin</button>
-</form>
+                <button type="submit" name="action" value="check">
+                    Kiểm tra thông tin
+                </button>
 
-<?php if ($validReceiver): ?>
-    <p>Thông tin người nhận hợp lệ.</p>
-<?php endif; ?>
+                <?php if ($validReceiver): ?>
+                    <button type="submit" name="action" value="place_order">
+                        Đặt hàng COD
+                    </button>
+                <?php endif; ?>
+            </form>
+
+            <?php if ($validReceiver): ?>
+                <p>Thông tin người nhận hợp lệ.</p>
+            <?php endif; ?>
             <a href="/cart/">Quay lại chỉnh giỏ hàng</a>
         <?php endif; ?>
     </main>
 
     <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
+
 </html>
