@@ -14,8 +14,15 @@ if ($sort === 'name_asc' || $sort === 'name_desc') {
 
         return strcasecmp($a['name'], $b['name']);
     });
-}
+} elseif ($sort === 'price_asc' || $sort === 'price_desc') {
+    usort($products, function ($a, $b) use ($sort) {
+        if ($sort === 'price_desc') {
+            return $b['price'] <=> $a['price'];
+        }
 
+        return $a['price'] <=> $b['price'];
+    });
+}
 // Lần đầu mở trang, từ khóa và hãng đều để trống.
 $keyword = '';
 $selectedBrand = '';
@@ -88,6 +95,12 @@ foreach ($products as $product) {
             </option>
             <option value="name_desc" <?= $sort === 'name_desc' ? 'selected' : '' ?>>
                 Tên Z–A
+            </option>
+            <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>
+                Giá thấp đến cao
+            </option>
+            <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>
+                Giá cao xuống thấp
             </option>
         </select>
 
