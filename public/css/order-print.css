@@ -1,0 +1,22 @@
+body {
+    margin: 0;
+    background: white;
+    color: black;
+}
+
+header,
+nav,
+footer,
+.print-order {
+    display: none !important;
+}
+
+main {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+article {
+    break-inside: avoid;
+}

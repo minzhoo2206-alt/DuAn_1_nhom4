@@ -21,6 +21,7 @@ if ($order === null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kết quả đặt hàng | FOURTECH</title>
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/order-print.css" media="print">
 </head>
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>
@@ -36,6 +37,9 @@ if ($order === null) {
             <h1>Đặt hàng thành công</h1>
         <?php endif; ?>
             <p>Mã đơn: <strong><?= htmlspecialchars($orderCode) ?></strong></p>
+            <button type="button" class="print-order" onclick="window.print()">
+                In phiếu xác nhận
+            </button>
             <p>Trạng thái: <?= htmlspecialchars($order['status']) ?></p>
             <p>Người nhận: <?= htmlspecialchars($order['name']) ?></p>
             <p>Số điện thoại: <?= htmlspecialchars($order['phone']) ?></p>
