@@ -7,7 +7,9 @@ body {
 header,
 nav,
 footer,
-.print-order {
+.print-order,
+#copy-order-code,
+#copy-message  {
     display: none !important;
 }
 

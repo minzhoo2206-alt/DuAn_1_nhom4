@@ -41,10 +41,28 @@ if ($order === null) {
         <?php else: ?>
             <h1>Đặt hàng thành công</h1>
         <?php endif; ?>
-            <p>Mã đơn: <strong><?= htmlspecialchars($orderCode) ?></strong></p>
+            <p>Mã đơn: <strong id="order-code"><?= htmlspecialchars($orderCode) ?></strong></p>            
             <button type="button" class="print-order" onclick="window.print()">
                 In phiếu xác nhận
             </button>
+            <button type="button" id="copy-order-code">Sao chép mã đơn</button>
+            <span id="copy-message" role="status"></span>
+
+        <script>
+            const copyButton = document.getElementById('copy-order-code');
+            const copyMessage = document.getElementById('copy-message');
+
+            copyButton.addEventListener('click', async function () {
+            const code = document.getElementById('order-code').textContent.trim();
+
+            try {
+                await navigator.clipboard.writeText(code);
+                copyMessage.textContent = 'Đã sao chép mã đơn.';
+            } catch {
+                copyMessage.textContent = 'Hãy bôi đen mã đơn rồi nhấn Ctrl + C.';
+            }
+            });
+        </script>
             <p>Trạng thái: <?= htmlspecialchars($order['status']) ?></p>
             <p>Người nhận: <?= htmlspecialchars($order['name']) ?></p>
             <p>Số điện thoại: <?= htmlspecialchars($order['phone']) ?></p>
