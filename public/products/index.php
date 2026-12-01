@@ -101,8 +101,7 @@ $filters = [
 
     <h1>Danh sách điện thoại</h1>
 
-    <form method="get" action="/products/">
-        <label for="q">Tên điện thoại</label>
+<form class="product-filters" method="get" action="/products/">        <label for="q">Tên điện thoại</label>
         <input
             type="search"
             id="q"

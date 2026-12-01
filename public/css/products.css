@@ -56,3 +56,25 @@ button {
     margin-top: 0;
     font-size: 20px;
 }
+
+@media (max-width: 1024px) {
+    .product-filters {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 10px 16px;
+    }
+
+    .product-filters input,
+    .product-filters select {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .product-filters button,
+    .product-filters a {
+        justify-self: start;
+    }
+}
