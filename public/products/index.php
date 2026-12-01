@@ -5,6 +5,23 @@ if (session_status() === PHP_SESSION_NONE) {
 // Đọc danh sách điện thoại từ file dữ liệu dùng chung.
 $products = require __DIR__ . '/../../data/products.php';
 $sort = $_GET['sort'] ?? '';
+$priceRange = $_GET['price_range'] ?? '';
+
+if (in_array($priceRange, ['under_10', '10_to_20', 'from_20'], true)) {
+    $products = array_filter($products, function ($product) use ($priceRange) {
+        $price = $product['price'];
+
+        if ($priceRange === 'under_10') {
+            return $price < 10000000;
+        }
+
+        if ($priceRange === '10_to_20') {
+            return $price >= 10000000 && $price < 20000000;
+        }
+
+        return $price >= 20000000;
+    });
+}
 
 if ($sort === 'name_asc' || $sort === 'name_desc') {
     usort($products, function ($a, $b) use ($sort) {
@@ -84,6 +101,20 @@ foreach ($products as $product) {
 
             <option value="Apple" <?php if ($selectedBrand === 'Apple') echo 'selected'; ?>>
                 Apple
+            </option>
+        </select>
+
+        <label for="price-range">Khoảng giá</label>
+        <select id="price-range" name="price_range">
+            <option value="">Tất cả mức giá</option>
+            <option value="under_10" <?= $priceRange === 'under_10' ? 'selected' : '' ?>>
+                Dưới 10 triệu
+            </option>
+            <option value="10_to_20" <?= $priceRange === '10_to_20' ? 'selected' : '' ?>>
+                Từ 10 đến dưới 20 triệu
+            </option>
+            <option value="from_20" <?= $priceRange === 'from_20' ? 'selected' : '' ?>>
+                Từ 20 triệu trở lên
             </option>
         </select>
 
