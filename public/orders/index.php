@@ -50,6 +50,16 @@ $orders = array_reverse($orders, true);
 
     <main>
         <h1>Đơn hàng của tôi</h1>
+        <form method="get" action="/checkout/success.php">
+            <label for="order-code">Mã đơn hàng</label>
+            <input
+                type="text"
+                id="order-code"
+                name="code"
+                placeholder="Nhập mã FT-..."
+                required>
+            <button type="submit">Tìm đơn hàng</button>
+        </form>
 
         <?php if (empty($orders)): ?>
             <p>Bạn chưa có đơn hàng nào.</p>
