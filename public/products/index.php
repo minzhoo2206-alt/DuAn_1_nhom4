@@ -4,6 +4,17 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 // Đọc danh sách điện thoại từ file dữ liệu dùng chung.
 $products = require __DIR__ . '/../../data/products.php';
+$sort = $_GET['sort'] ?? '';
+
+if ($sort === 'name_asc' || $sort === 'name_desc') {
+    usort($products, function ($a, $b) use ($sort) {
+        if ($sort === 'name_desc') {
+            return strcasecmp($b['name'], $a['name']);
+        }
+
+        return strcasecmp($a['name'], $b['name']);
+    });
+}
 
 // Lần đầu mở trang, từ khóa và hãng đều để trống.
 $keyword = '';
@@ -32,6 +43,7 @@ foreach ($products as $product) {
 
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <title>Điện thoại | FOURTECH</title>
@@ -39,6 +51,7 @@ foreach ($products as $product) {
     <link rel="stylesheet" href="/css/products.css">
     <link rel="stylesheet" href="/css/layout.css">
 </head>
+
 <body>
     <?php require __DIR__ . '/../../partials/header.php'; ?>
     <a href="/">Quay về trang chủ</a>
@@ -52,8 +65,7 @@ foreach ($products as $product) {
             id="q"
             name="q"
             placeholder="Ví dụ: Galaxy"
-            value="<?= htmlspecialchars($keyword) ?>"
-        >
+            value="<?= htmlspecialchars($keyword) ?>">
 
         <label for="brand">Hãng</label>
         <select name="brand" id="brand">
@@ -68,6 +80,17 @@ foreach ($products as $product) {
             </option>
         </select>
 
+        <label for="sort">Sắp xếp:</label>
+        <select id="sort" name="sort">
+            <option value="">Mặc định</option>
+            <option value="name_asc" <?= $sort === 'name_asc' ? 'selected' : '' ?>>
+                Tên A–Z
+            </option>
+            <option value="name_desc" <?= $sort === 'name_desc' ? 'selected' : '' ?>>
+                Tên Z–A
+            </option>
+        </select>
+
         <button type="submit">Tìm điện thoại</button>
         <a href="/products/">Xóa bộ lọc</a>
     </form>
@@ -75,16 +98,17 @@ foreach ($products as $product) {
     <?php if (empty($results)): ?>
         <p>Không tìm thấy điện thoại phù hợp.</p>
     <?php endif; ?>
-        <div class="product-list">
-    <?php foreach ($results as $product): ?>
-        <article>
-            <h2><?= htmlspecialchars($product['name']) ?></h2>
-            <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
-            <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
-            <a href="/products/detail.php?id=<?= $product['id'] ?>">Xem chi tiết</a>
-        </article>
-    <?php endforeach; ?>
+    <div class="product-list">
+        <?php foreach ($results as $product): ?>
+            <article>
+                <h2><?= htmlspecialchars($product['name']) ?></h2>
+                <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
+                <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
+                <a href="/products/detail.php?id=<?= $product['id'] ?>">Xem chi tiết</a>
+            </article>
+        <?php endforeach; ?>
     </div>
     <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
+
 </html>
