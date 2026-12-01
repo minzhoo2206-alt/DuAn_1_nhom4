@@ -26,6 +26,13 @@ if (session_status() === PHP_SESSION_NONE) {
     >
     <button type="submit">Tìm điện thoại</button>
 </form>
+    <section>
+    <h2>Xem điện thoại theo hãng</h2>
+    <ul>
+        <li><a href="/products/?brand=Samsung">Samsung</a></li>
+        <li><a href="/products/?brand=Apple">Apple</a></li>
+    </ul>
+</section>
     </main>
 
     <?php require __DIR__ . '/../partials/footer.php'; ?>
