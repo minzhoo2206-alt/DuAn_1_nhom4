@@ -35,6 +35,7 @@ if ($order === null) {
         <?php if ($order === null): ?>
             <h1>Không tìm thấy đơn hàng</h1>
             <p>Hãy kiểm tra lại mã đơn trong đường dẫn.</p>
+            <p><a href="/orders/#order-code">Tra lại mã đơn</a></p>
         <?php else: ?>
         <?php if ($order['status'] === 'Đã hủy'): ?>
             <h1>Đơn hàng đã hủy</h1>
