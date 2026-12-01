@@ -3,7 +3,12 @@ session_start();
 
 // Lấy mã đơn từ đường dẫn và tìm trong phiên của khách hiện tại.
 $orderCode = $_GET['code'] ?? '';
-$order = null;
+
+if (is_string($orderCode)) {
+    $orderCode = strtoupper(trim($orderCode));
+} else {
+    $orderCode = '';
+}$order = null;
 
 if (is_string($orderCode) && isset($_SESSION['orders'][$orderCode])) {
     $order = $_SESSION['orders'][$orderCode];
