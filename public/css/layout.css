@@ -42,3 +42,8 @@
 .site-footer p {
     margin: 0 0 6px;
 }
+
+header a:focus-visible {
+    outline: 3px solid #ffd166;
+    outline-offset: 3px;
+}
