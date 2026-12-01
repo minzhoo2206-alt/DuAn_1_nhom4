@@ -62,7 +62,26 @@ foreach ($products as $product) {
     if ($matchBrand && $matchName) {
         $results[] = $product;
     }
+}// Chia trang sau khi đã lọc và sắp xếp xong.
+$perPage = 1;
+$totalPages = max(1, (int) ceil(count($results) / $perPage));
+
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+if ($page === null || $page === false) {
+    $page = 1;
 }
+$page = max(1, min($page, $totalPages));
+
+$offset = ($page - 1) * $perPage;
+$pageProducts = array_slice($results, $offset, $perPage);
+
+// Giữ lựa chọn của khách khi bấm Trang trước hoặc Trang sau.
+$filters = [
+    'q' => $keyword,
+    'brand' => $selectedBrand,
+    'price_range' => $priceRange,
+    'sort' => $sort,
+];
 ?>
 
 <!DOCTYPE html>
@@ -143,8 +162,8 @@ foreach ($products as $product) {
         <p>Không tìm thấy điện thoại phù hợp.</p>
     <?php endif; ?>
     <div class="product-list">
-        <?php foreach ($results as $product): ?>
-            <article>
+    <?php foreach ($pageProducts as $product): ?>
+                <article>
                 <h2><?= htmlspecialchars($product['name']) ?></h2>
                 <p>Hãng: <?= htmlspecialchars($product['brand']) ?></p>
                 <p>Giá: <?= number_format($product['price'], 0, ',', '.') ?> đ</p>
@@ -152,6 +171,21 @@ foreach ($products as $product) {
             </article>
         <?php endforeach; ?>
     </div>
+    <?php if ($totalPages > 1): ?>
+    <nav aria-label="Phân trang điện thoại">
+        <?php if ($page > 1): ?>
+            <?php $prevQuery = http_build_query($filters + ['page' => $page - 1]); ?>
+            <a href="/products/?<?= htmlspecialchars($prevQuery) ?>">Trang trước</a>
+        <?php endif; ?>
+
+        <span>Trang <?= $page ?> / <?= $totalPages ?></span>
+
+        <?php if ($page < $totalPages): ?>
+            <?php $nextQuery = http_build_query($filters + ['page' => $page + 1]); ?>
+            <a href="/products/?<?= htmlspecialchars($nextQuery) ?>">Trang sau</a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>
     <?php require __DIR__ . '/../../partials/footer.php'; ?>
 </body>
 
