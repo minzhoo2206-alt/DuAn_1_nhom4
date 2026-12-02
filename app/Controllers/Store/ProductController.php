@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controllers\Store;
@@ -28,11 +29,21 @@ final class ProductController
         $page = $page === false ? 1 : max(1, $page);
 
         try {
+
             $data = $this->catalog->listing($page, 12, [
                 'q' => $request->input('q', ''),
                 'brand' => $request->input('brand', ''),
                 'category' => $request->input('category', ''),
                 'price' => $request->input('price', 'all'),
+
+                // N1 - Loc theo dung luong bo nho
+                'storage' => $request->input('storage', ''),
+
+                // N1 - Loc theo RAM (GB)
+                'ram' => $request->input('ram', ''),
+
+                // N1 - Loc theo mau sac
+                'color' => $request->input('color', ''),
             ]);
         } catch (InvalidArgumentException $exception) {
             $response->html('Bộ lọc không hợp lệ.', 400);
