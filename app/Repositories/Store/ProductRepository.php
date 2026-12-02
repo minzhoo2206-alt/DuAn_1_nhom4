@@ -45,8 +45,8 @@ final class ProductRepository implements ProductCatalogRepositoryInterface
 
         // Gia tren danh sach phai theo dung luong/mau da loc.
         // Moi subquery su dung placeholder rieng (PDO native prepares).
-        $minScope = $this->configurationPriceScope('pc', $filters, 'min', $params);
-        $maxScope = $this->configurationPriceScope('pc', $filters, 'max', $params);
+        $minScope = $this->configurationMatchScope('pc', $filters, 'min', $params);
+        $maxScope = $this->configurationMatchScope('pc', $filters, 'max', $params);
 
         $sql = "SELECT
                     p.id,
@@ -269,10 +269,10 @@ final class ProductRepository implements ProductCatalogRepositoryInterface
                   AND c.deleted_at IS NULL
                   AND EXISTS (
                       SELECT 1
-                      FROM product_configurations pc
-                      WHERE pc.product_id = p.id
-                        AND pc.is_active = 1
-                        AND pc.deleted_at IS NULL
+                      FROM product_configurations pc_all
+                      WHERE pc_all.product_id = p.id
+                        AND pc_all.is_active = 1
+                        AND pc_all.deleted_at IS NULL
                   )";
 
         $params = [];
@@ -282,7 +282,6 @@ final class ProductRepository implements ProductCatalogRepositoryInterface
                 p.name LIKE :search_name
                 OR p.description LIKE :search_description
             )";
-
             $params[':search_name'] = '%' . $filters['q'] . '%';
             $params[':search_description'] = '%' . $filters['q'] . '%';
         }
@@ -297,120 +296,60 @@ final class ProductRepository implements ProductCatalogRepositoryInterface
             $params[':category_slug'] = $filters['category'];
         }
 
-        // N1 - Loc theo dung luong va mau sac
-        $storage = (string) ($filters['storage'] ?? '');
-        $color = (string) ($filters['color'] ?? '');
-
-        if ($storage !== '' || $color !== '') {
+        // Mot EXISTS duy nhat dam bao RAM + storage + mau + gia
+        // deu thuoc CUNG MOT configuration/variant hop le.
+        if ($this->hasConfigurationFilters($filters)) {
+            $scope = $this->configurationMatchScope('pc_filter', $filters, 'where', $params);
             $where .= " AND EXISTS (
                 SELECT 1
-                FROM product_configurations filter_pc
-
-                INNER JOIN product_variants filter_pv
-                    ON filter_pv.configuration_id = filter_pc.id
-                   AND filter_pv.is_active = 1
-                   AND filter_pv.deleted_at IS NULL
-
-                INNER JOIN colors filter_co
-                    ON filter_co.id = filter_pv.color_id
-                   AND filter_co.is_active = 1
-                   AND filter_co.deleted_at IS NULL
-
-                WHERE filter_pc.product_id = p.id
-                  AND filter_pc.is_active = 1
-                  AND filter_pc.deleted_at IS NULL";
-
-            if ($storage !== '') {
-                $where .= "
-                    AND filter_pc.storage_gb = :filter_storage";
-
-                $params[':filter_storage'] = (int) $storage;
-            }
-
-            if ($color !== '') {
-                $where .= "
-                    AND filter_co.slug = :filter_color";
-
-                $params[':filter_color'] = $color;
-            }
-
-            $where .= "
+                FROM product_configurations pc_filter
+                WHERE pc_filter.product_id = p.id
+                  AND pc_filter.is_active = 1
+                  AND pc_filter.deleted_at IS NULL
+                  {$scope}
             )";
-        }
-
-
-        if (($filters['price'] ?? 'all') !== 'all') {
-            // Gia loc khoang phai duoc tinh tu cau hinh phu hop.
-            $priceScope = $this->configurationPriceScope('pcf', $filters, 'price', $params);
-
-            $minimum = "(
-                SELECT MIN(
-                    CASE
-                        WHEN pcf.sale_price IS NOT NULL
-                         AND pcf.sale_price > 0
-                         AND (
-                             pcf.sale_starts_at IS NULL
-                             OR pcf.sale_starts_at <= UTC_TIMESTAMP(6)
-                         )
-                         AND (
-                             pcf.sale_ends_at IS NULL
-                             OR pcf.sale_ends_at >= UTC_TIMESTAMP(6)
-                         )
-                        THEN pcf.sale_price
-                        ELSE pcf.list_price
-                    END
-                )
-                FROM product_configurations pcf
-                WHERE pcf.product_id = p.id
-                  AND pcf.is_active = 1
-                  AND pcf.deleted_at IS NULL
-                  {$priceScope}
-            )";
-
-            if ($filters['price'] === 'under5') {
-                $where .= " AND {$minimum} < :price_upper";
-                $params[':price_upper'] = 5000000;
-            } elseif ($filters['price'] === '5to10') {
-                // Tranh lap subquery/placeholder (loi HY093 voi PDO MySQL).
-                $where .= " AND {$minimum} BETWEEN :price_lower AND :price_upper";
-                $params[':price_lower'] = 5000000;
-                $params[':price_upper'] = 10000000;
-            } elseif ($filters['price'] === 'over10') {
-                $where .= " AND {$minimum} > :price_lower";
-                $params[':price_lower'] = 10000000;
-            }
         }
 
         return [$where, $params];
     }
 
+    private function hasConfigurationFilters(array $filters): bool
+    {
+        return (string) ($filters['storage'] ?? '') !== ''
+            || (string) ($filters['ram'] ?? '') !== ''
+            || (string) ($filters['color'] ?? '') !== ''
+            || ($filters['price'] ?? 'all') !== 'all';
+    }
+
     /**
-     * Gioi han cac cau hinh tham gia tinh gia theo storage/color.
-     * Cac tham so ten rieng de khong lap placeholder trong cung cau SQL.
+     * Dung chung scope loc cho countActive(), listActive() va min/max price.
+     * Placeholder moi lan goi co suffix rieng de tuong thich PDO MySQL.
      */
-    private function configurationPriceScope(
+    private function configurationMatchScope(
         string $alias,
         array $filters,
         string $suffix,
         array &$params
     ): string {
-        $storage = (string) ($filters['storage'] ?? '');
-        $color = (string) ($filters['color'] ?? '');
-
-        if ($storage === '' && $color === '') {
+        if (!$this->hasConfigurationFilters($filters)) {
             return '';
         }
 
         $conditions = [];
 
-        if ($storage !== '') {
+        if ((string) ($filters['storage'] ?? '') !== '') {
             $parameter = ':scope_storage_' . $suffix;
             $conditions[] = "{$alias}.storage_gb = {$parameter}";
-            $params[$parameter] = (int) $storage;
+            $params[$parameter] = (int) $filters['storage'];
         }
 
-        // Ca storage va color phai nam tren cung mot configuration.
-        // Gia phu thuoc configuration (dung luong), khong phu thuoc mau.
+        if ((string) ($filters['ram'] ?? '') !== '') {
+            $parameter = ':scope_ram_' . $suffix;
+            $conditions[] = "{$alias}.ram_gb = {$parameter}";
+            $params[$parameter] = (int) $filters['ram'];
+        }
+
+        // Mot bien the mau dang hoat dong phai thuoc dung configuration.
         $variantSql = "EXISTS (
             SELECT 1
             FROM product_variants scope_pv
@@ -422,14 +361,45 @@ final class ProductRepository implements ProductCatalogRepositoryInterface
               AND scope_pv.is_active = 1
               AND scope_pv.deleted_at IS NULL";
 
-        if ($color !== '') {
+        if ((string) ($filters['color'] ?? '') !== '') {
             $parameter = ':scope_color_' . $suffix;
             $variantSql .= " AND scope_co.slug = {$parameter}";
-            $params[$parameter] = $color;
+            $params[$parameter] = (string) $filters['color'];
         }
+        $conditions[] = $variantSql . ')';
 
-        $variantSql .= ')';
-        $conditions[] = $variantSql;
+        if (($filters['price'] ?? 'all') !== 'all') {
+            $effectivePrice = "(CASE
+                WHEN {$alias}.sale_price IS NOT NULL
+                 AND {$alias}.sale_price > 0
+                 AND (
+                     {$alias}.sale_starts_at IS NULL
+                     OR {$alias}.sale_starts_at <= UTC_TIMESTAMP(6)
+                 )
+                 AND (
+                     {$alias}.sale_ends_at IS NULL
+                     OR {$alias}.sale_ends_at >= UTC_TIMESTAMP(6)
+                 )
+                THEN {$alias}.sale_price
+                ELSE {$alias}.list_price
+            END)";
+
+            if ($filters['price'] === 'under5') {
+                $parameter = ':scope_price_max_' . $suffix;
+                $conditions[] = "{$effectivePrice} < {$parameter}";
+                $params[$parameter] = 5000000;
+            } elseif ($filters['price'] === '5to10') {
+                $low = ':scope_price_min_' . $suffix;
+                $high = ':scope_price_max_' . $suffix;
+                $conditions[] = "{$effectivePrice} BETWEEN {$low} AND {$high}";
+                $params[$low] = 5000000;
+                $params[$high] = 10000000;
+            } elseif ($filters['price'] === 'over10') {
+                $parameter = ':scope_price_min_' . $suffix;
+                $conditions[] = "{$effectivePrice} > {$parameter}";
+                $params[$parameter] = 10000000;
+            }
+        }
 
         return ' AND ' . implode(' AND ', $conditions);
     }
