@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Services\Store;
@@ -9,9 +10,7 @@ use InvalidArgumentException;
 /** Quy tắc nghiệp vụ catalog: lọc, phân trang và nhóm biến thể. */
 final class CatalogService
 {
-    public function __construct(private ProductCatalogRepositoryInterface $products)
-    {
-    }
+    public function __construct(private ProductCatalogRepositoryInterface $products) {}
 
     public function listing(int $page = 1, int $perPage = 12, array $filters = []): array
     {
@@ -25,7 +24,7 @@ final class CatalogService
         $offset = ($page - 1) * $perPage;
         $rows = $this->products->listActive($filters, $perPage, $offset);
 
-        $items = array_map(static fn (array $row): array => [
+        $items = array_map(static fn(array $row): array => [
             'id' => (int) $row['id'],
             'name' => $row['name'],
             'slug' => $row['slug'],
@@ -100,29 +99,132 @@ final class CatalogService
         return $product;
     }
 
+
     private function normalizeFilters(array $filters): array
     {
         $result = [];
+
+        // Cac bo loc hien co
         foreach (['q', 'brand', 'category'] as $key) {
             $value = $filters[$key] ?? '';
-            $result[$key] = is_scalar($value) ? trim((string) $value) : '';
+            $result[$key] = is_scalar($value)
+                ? trim((string) $value)
+                : '';
         }
 
         $price = $filters['price'] ?? 'all';
-        $result['price'] = is_string($price) ? $price : 'all';
-        if (!in_array($result['price'], ['all', 'under5', '5to10', 'over10'], true)) {
-            throw new InvalidArgumentException('Khoảng giá không hợp lệ.');
+        $result['price'] = is_string($price)
+            ? $price
+            : 'all';
+
+        if (!in_array(
+            $result['price'],
+            ['all', 'under5', '5to10', 'over10'],
+            true
+        )) {
+            throw new InvalidArgumentException(
+                'Khoảng giá không hợp lệ.'
+            );
         }
 
         if (strlen($result['q']) > 120) {
-            throw new InvalidArgumentException('Từ khóa tìm kiếm quá dài (tối đa 120 byte).');
+            throw new InvalidArgumentException(
+                'Từ khóa tìm kiếm quá dài.'
+            );
         }
+
         foreach (['brand', 'category'] as $key) {
-            if (strlen($result[$key]) > 120 ||
-                preg_match('/^[a-z0-9-]*$/D', $result[$key]) !== 1) {
-                throw new InvalidArgumentException('Slug bộ lọc không hợp lệ.');
+            if (
+                strlen($result[$key]) > 120 ||
+                preg_match(
+                    '/^[a-z0-9-]*$/D',
+                    $result[$key]
+                ) !== 1
+            ) {
+                throw new InvalidArgumentException(
+                    'Slug bộ lọc không hợp lệ.'
+                );
             }
         }
+
+        // N1 - Bo loc dung luong
+        if (array_key_exists('storage', $filters)) {
+            $value = $filters['storage'];
+
+            if (!is_scalar($value)) {
+                throw new InvalidArgumentException(
+                    'Dung lượng không hợp lệ.'
+                );
+            }
+
+            $storage = trim((string) $value);
+
+            if (
+                $storage !== '' &&
+                (
+                    preg_match(
+                        '/^[1-9][0-9]{0,3}$/D',
+                        $storage
+                    ) !== 1
+                    || (int) $storage > 4096
+                )
+            ) {
+                throw new InvalidArgumentException(
+                    'Dung lượng không hợp lệ.'
+                );
+            }
+
+            $result['storage'] = $storage;
+        }
+
+        // N1 - Bo loc RAM (GB), dung cung mot cau hinh voi storage/color/price.
+        if (array_key_exists('ram', $filters)) {
+            $value = $filters['ram'];
+
+            if (!is_string($value) && !is_int($value)) {
+                throw new InvalidArgumentException('RAM khong hop le.');
+            }
+
+            $ram = trim((string) $value);
+            if (
+                $ram !== '' && (
+                    preg_match('/^[1-9][0-9]{0,3}$/D', $ram) !== 1
+                    || (int) $ram > 1024
+                )
+            ) {
+                throw new InvalidArgumentException('RAM khong hop le.');
+            }
+
+            $result['ram'] = $ram;
+        }
+
+        // N1 - Bo loc mau sac
+        if (array_key_exists('color', $filters)) {
+            $value = $filters['color'];
+
+            if (!is_scalar($value)) {
+                throw new InvalidArgumentException(
+                    'Màu sắc không hợp lệ.'
+                );
+            }
+
+            $color = trim((string) $value);
+
+            if (
+                strlen($color) > 120 ||
+                preg_match(
+                    '/^[a-z0-9-]*$/D',
+                    $color
+                ) !== 1
+            ) {
+                throw new InvalidArgumentException(
+                    'Màu sắc không hợp lệ.'
+                );
+            }
+
+            $result['color'] = $color;
+        }
+
         return $result;
     }
 }
