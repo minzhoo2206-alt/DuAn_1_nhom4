@@ -23,11 +23,11 @@ final class AuthController extends StoreController
     {
         if(!$this->csrf($response))return;
         try {
-            $id=$this->auth()->login($this->post('email'),$this->post('password'));
+            $id=$this->auth()->login($this->post('phone'),$this->post('password'));
             SessionAuth::login($id);
             $this->redirect('/profile');
         } catch(DomainException $e) {
-            $this->view($response,'auth/login',['error'=>$e->getMessage(),'email'=>$this->post('email')],422);
+            $this->view($response,'auth/login',['error'=>$e->getMessage(),'phone'=>$this->post('phone')],422);
         }
     }
 
@@ -40,7 +40,7 @@ final class AuthController extends StoreController
         try {
             $auth=$this->auth();
             $email=$this->post('email');
-            $auth->register($email,$this->post('password'),$this->post('name'));
+            $auth->register($this->post('phone'),$email,$this->post('password'),$this->post('name'));
             $demo=($_ENV['APP_ENV']??'production')==='local' &&
                  ($_ENV['ALLOW_DEMO_AUTO_VERIFY']??'false')==='true';
             if (!$demo) {
@@ -52,7 +52,7 @@ final class AuthController extends StoreController
             }
             $this->redirect('/login?registered=1');
         } catch(DomainException $e) {
-            $this->view($response,'auth/register',['error'=>$e->getMessage(),'email'=>$this->post('email'),'name'=>$this->post('name')],422);
+            $this->view($response,'auth/register',['error'=>$e->getMessage(),'email'=>$this->post('email'),'phone'=>$this->post('phone'),'name'=>$this->post('name')],422);
         }
     }
 
