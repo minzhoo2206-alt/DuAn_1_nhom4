@@ -36,6 +36,10 @@ foreach (['products', 'categories', 'brands', 'users'] as $module) {
         $routes->addRoute('POST', $base . '/' . $id . '/' . $action, $localAdminRoute);
     }
 }
+$routes->addRoute(['GET', 'POST'], '/admin/suppliers', $localAdminRoute);
+$routes->addRoute('GET', '/admin/suppliers/create', $localAdminRoute);
+$routes->addRoute('GET', '/admin/suppliers/' . $id . '/edit', $localAdminRoute);
+$routes->addRoute('POST', '/admin/suppliers/' . $id . '/update', $localAdminRoute);
 $routes->addRoute('GET', '/admin/users/' . $id . '/password', $localAdminRoute);
 $routes->addRoute(['GET', 'POST'], '/admin/products/' . $id . '/catalog', $localAdminRoute);
 $routes->addRoute('GET', '/admin/products/' . $id . '/catalog/image/{imageId:[1-9][0-9]*}', $localAdminRoute);

@@ -28,6 +28,9 @@ $rbacNav = $isPreview ? ($_SESSION['task17_nav'] ?? null) : null;
                 <?php else: ?>
                     <span class="block rounded-lg p-3 text-slate-400" aria-disabled="true">Thương hiệu</span>
                 <?php endif; ?>
+                <?php if (defined('FOURTECH_ADMIN_CORE_LOCAL') && FOURTECH_ADMIN_CORE_LOCAL === true && !empty($rbacNav['task17.catalog.read'])): ?>
+                    <a href="/admin/suppliers" class="block rounded-lg p-3 <?= in_array($pageTitle, ['Quản lý nhà cung cấp','Thêm nhà cung cấp','Chỉnh sửa nhà cung cấp'], true) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' ?>">Nhà cung cấp</a>
+                <?php endif; ?>
                 <?php if (!empty($userModuleEnabled) && ($rbacNav === null || !empty($rbacNav['task17.users.manage']))): ?>
                     <a href="/admin/users" class="block rounded-lg p-3 <?= in_array($pageTitle, ['Quản lý tài khoản','Thêm nhân viên','Chỉnh sửa tài khoản','Đặt lại mật khẩu'], true) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' ?>">Tài khoản</a>
                 <?php else: ?>

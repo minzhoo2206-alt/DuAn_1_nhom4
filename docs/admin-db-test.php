@@ -101,6 +101,12 @@ if (in_array($path, ['/admin', '/admin/dashboard'], true)) {
     }
     $brandOperation = $match[2];
     $allowed = $brandOperation === 'edit' ? ['GET'] : ['POST'];
+} elseif ($path === '/admin/suppliers') {
+    $allowed = ['GET', 'POST'];
+} elseif ($path === '/admin/suppliers/create') {
+    $allowed = ['GET'];
+} elseif (is_string($path) && preg_match('~^/admin/suppliers/([1-9][0-9]*)/(edit|update)$~D', $path, $match)) {
+    $allowed = $match[2] === 'edit' ? ['GET'] : ['POST'];
 } elseif ($path === '/admin/users') {
     $userOperation = $method === 'GET' ? 'list' : 'store';
     $allowed = ['GET', 'POST'];
@@ -182,6 +188,12 @@ try {
         $userService = new \App\Services\Admin\UserAdminService(new \App\Repositories\Admin\UserAdminRepository($db));
         $userController = new \App\Controllers\Admin\UserAdminController($userService, $root);
         $userController->dispatch($userOperation, $userId, $method);
+        return;
+    }
+    if (is_string($path) && preg_match('~^/admin/suppliers(?:/|$)~D', $path)) {
+        if (!$coreLocal) { http_response_code(403); return; }
+        $supplierService = new \App\Services\Admin\SupplierAdminService(new \App\Repositories\Admin\SupplierAdminRepository($db));
+        (new \App\Controllers\Admin\SupplierAdminController($supplierService, $root))->dispatch($path, $method, $actor);
         return;
     }
     if ($brandRoute) {
