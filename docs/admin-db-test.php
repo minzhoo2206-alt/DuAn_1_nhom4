@@ -107,6 +107,12 @@ if (in_array($path, ['/admin', '/admin/dashboard'], true)) {
     $allowed = ['GET'];
 } elseif (is_string($path) && preg_match('~^/admin/suppliers/([1-9][0-9]*)/(edit|update)$~D', $path, $match)) {
     $allowed = $match[2] === 'edit' ? ['GET'] : ['POST'];
+} elseif ($path === '/admin/warehouses') {
+    $allowed = ['GET', 'POST'];
+} elseif ($path === '/admin/warehouses/create') {
+    $allowed = ['GET'];
+} elseif (is_string($path) && preg_match('~^/admin/warehouses/([1-9][0-9]*)/(edit|update)$~D', $path, $match)) {
+    $allowed = $match[2] === 'edit' ? ['GET'] : ['POST'];
 } elseif ($path === '/admin/users') {
     $userOperation = $method === 'GET' ? 'list' : 'store';
     $allowed = ['GET', 'POST'];
@@ -194,6 +200,12 @@ try {
         if (!$coreLocal) { http_response_code(403); return; }
         $supplierService = new \App\Services\Admin\SupplierAdminService(new \App\Repositories\Admin\SupplierAdminRepository($db));
         (new \App\Controllers\Admin\SupplierAdminController($supplierService, $root))->dispatch($path, $method, $actor);
+        return;
+    }
+    if (is_string($path) && preg_match('~^/admin/warehouses(?:/|$)~D', $path)) {
+        if (!$coreLocal) { http_response_code(403); return; }
+        $warehouseService = new \App\Services\Admin\WarehouseAdminService(new \App\Repositories\Admin\WarehouseAdminRepository($db));
+        (new \App\Controllers\Admin\WarehouseAdminController($warehouseService, $root))->dispatch($path, $method, $actor);
         return;
     }
     if ($brandRoute) {
