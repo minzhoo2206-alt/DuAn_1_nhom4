@@ -113,6 +113,12 @@ if (in_array($path, ['/admin', '/admin/dashboard'], true)) {
     $allowed = ['GET'];
 } elseif (is_string($path) && preg_match('~^/admin/warehouses/([1-9][0-9]*)/(edit|update)$~D', $path, $match)) {
     $allowed = $match[2] === 'edit' ? ['GET'] : ['POST'];
+} elseif ($path === '/admin/stock-receipts') {
+    $allowed = ['GET', 'POST'];
+} elseif ($path === '/admin/stock-receipts/create') {
+    $allowed = ['GET'];
+} elseif (is_string($path) && preg_match('~^/admin/stock-receipts/([1-9][0-9]*)(?:/(edit|update))?$~D', $path, $match)) {
+    $allowed = ($match[2] ?? '') === 'update' ? ['POST'] : ['GET'];
 } elseif ($path === '/admin/users') {
     $userOperation = $method === 'GET' ? 'list' : 'store';
     $allowed = ['GET', 'POST'];
@@ -175,6 +181,8 @@ try {
     foreach ([\App\Services\Admin\RbacAdminService::READ, \App\Services\Admin\RbacAdminService::USERS, \App\Services\Admin\RbacAdminService::RBAC, \App\Services\Admin\RbacAdminService::ORDERS] as $permission) {
         $nav[$permission] = \App\Services\Admin\RbacAdminService::allowed($actor, $permission);
     }
+    $nav['local.stock_receipts.read'] = ($actor['role'] ?? '') === \App\Services\Admin\RbacAdminService::ADMIN
+        && $nav[\App\Services\Admin\RbacAdminService::READ];
     $_SESSION['task17_nav'] = $nav;
     $_SESSION['task17_csrf'] ??= bin2hex(random_bytes(32));
     if ($rbacRoute) { $rbacController->dispatch($path, $method, $actor); return; }
@@ -206,6 +214,12 @@ try {
         if (!$coreLocal) { http_response_code(403); return; }
         $warehouseService = new \App\Services\Admin\WarehouseAdminService(new \App\Repositories\Admin\WarehouseAdminRepository($db));
         (new \App\Controllers\Admin\WarehouseAdminController($warehouseService, $root))->dispatch($path, $method, $actor);
+        return;
+    }
+    if (is_string($path) && preg_match('~^/admin/stock-receipts(?:/|$)~D', $path)) {
+        if (!$coreLocal) { http_response_code(403); return; }
+        $receiptService = new \App\Services\Admin\StockReceiptAdminService(new \App\Repositories\Admin\StockReceiptAdminRepository($db));
+        (new \App\Controllers\Admin\StockReceiptAdminController($receiptService, $root))->dispatch($path, $method, $actor);
         return;
     }
     if ($brandRoute) {

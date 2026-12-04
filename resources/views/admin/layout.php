@@ -34,6 +34,9 @@ $rbacNav = $isPreview ? ($_SESSION['task17_nav'] ?? null) : null;
                 <?php if (defined('FOURTECH_ADMIN_CORE_LOCAL') && FOURTECH_ADMIN_CORE_LOCAL === true && !empty($rbacNav['task17.catalog.read'])): ?>
                     <a href="/admin/warehouses" class="block rounded-lg p-3 <?= in_array($pageTitle, ['Quản lý kho hàng','Thêm kho hàng','Chỉnh sửa kho hàng'], true) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' ?>">Kho hàng</a>
                 <?php endif; ?>
+                <?php if (defined('FOURTECH_ADMIN_CORE_LOCAL') && FOURTECH_ADMIN_CORE_LOCAL === true && !empty($rbacNav['local.stock_receipts.read'])): ?>
+                    <a href="/admin/stock-receipts" class="block rounded-lg p-3 <?= in_array($pageTitle, ['Quản lý nhập hàng','Tạo phiếu nhập','Sửa phiếu nhập','Chi tiết phiếu nhập'], true) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' ?>">Nhập hàng</a>
+                <?php endif; ?>
                 <?php if (!empty($userModuleEnabled) && ($rbacNav === null || !empty($rbacNav['task17.users.manage']))): ?>
                     <a href="/admin/users" class="block rounded-lg p-3 <?= in_array($pageTitle, ['Quản lý tài khoản','Thêm nhân viên','Chỉnh sửa tài khoản','Đặt lại mật khẩu'], true) ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800' ?>">Tài khoản</a>
                 <?php else: ?>
