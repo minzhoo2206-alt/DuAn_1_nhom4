@@ -1,0 +1,33 @@
+USE fourtech_admin_test;
+
+CREATE TABLE IF NOT EXISTS warehouses (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(40) NOT NULL UNIQUE,
+    name VARCHAR(150) NOT NULL,
+    address VARCHAR(255),
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
+        ON UPDATE CURRENT_TIMESTAMP(6),
+    deleted_at DATETIME(6),
+    created_by BIGINT UNSIGNED,
+    updated_by BIGINT UNSIGNED
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS inventory_balances (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    warehouse_id BIGINT UNSIGNED NOT NULL,
+    variant_id BIGINT UNSIGNED NOT NULL,
+    sellable_quantity INT UNSIGNED NOT NULL DEFAULT 0,
+    reserved_quantity INT UNSIGNED NOT NULL DEFAULT 0,
+    quarantine_quantity INT UNSIGNED NOT NULL DEFAULT 0,
+    version BIGINT UNSIGNED NOT NULL DEFAULT 1,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
+        ON UPDATE CURRENT_TIMESTAMP(6),
+    deleted_at DATETIME(6),
+    created_by BIGINT UNSIGNED,
+    updated_by BIGINT UNSIGNED,
+    UNIQUE KEY (warehouse_id, variant_id),
+    FOREIGN KEY (warehouse_id) REFERENCES warehouses(id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
