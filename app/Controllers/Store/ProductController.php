@@ -63,6 +63,8 @@ final class ProductController
         }
 
         // Tín sẽ tạo resources/views/store/products/show.php.
-        $response->html(View::render('store/products/show', ['product' => $product]));
-    }
+$response->html(View::render('store/products/show', [
+    'product' => $product,
+    'csrfToken' => \App\Services\Store\CsrfService::token(),
+]));    }
 }
