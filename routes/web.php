@@ -48,3 +48,7 @@ $routes->addRoute('GET', '/profile', [
     'handler' => [\App\Controllers\Store\AuthController::class, 'profile'],
     'middleware' => [],
 ]);
+$routes->addRoute('POST', '/cart/update', [
+    'handler' => [\App\Controllers\Store\CartController::class, 'update'],
+    'middleware' => [],
+]);
