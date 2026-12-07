@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng | FOURTECH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+    <main class="mx-auto max-w-3xl px-4 py-8">
+        <a href="/products" class="text-blue-700 hover:underline">
+            ← Tiếp tục xem điện thoại
+        </a>
+        <h1 class="my-5 text-3xl font-bold">Giỏ hàng của bạn</h1>
+
+        <?php if (!empty($error)): ?>
+            <p role="alert" class="mb-4 rounded-lg bg-red-50 p-3 text-red-700">
+                <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
+
+        <?php if (empty($items)): ?>
+            <p class="rounded-xl bg-white p-5 shadow-sm">
+                Giỏ hàng của bạn đang trống.
+            </p>
+        <?php else: ?>
+            <?php foreach ($items as $item): ?>
+                <article class="mb-3 rounded-xl bg-white p-5 shadow-sm">
+                    <h2 class="text-lg font-bold">
+                        <?= htmlspecialchars($item['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                    </h2>
+                    <p>
+                        <?= (int) $item['storage_gb'] ?> GB
+                        · RAM <?= (int) $item['ram_gb'] ?> GB
+                        · Màu <?= htmlspecialchars($item['color_name'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+                    <form method="post" action="/cart/update" class="my-3 flex flex-wrap items-center gap-2">
+    <input type="hidden" name="_token"
+           value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="variant_id" value="<?= (int) $item['variant_id'] ?>">
+
+    <label for="quantity-<?= (int) $item['variant_id'] ?>">Số lượng</label>
+    <input id="quantity-<?= (int) $item['variant_id'] ?>"
+           type="number" name="quantity" min="1" max="5" required
+           value="<?= (int) $item['quantity'] ?>"
+           class="w-16 rounded-lg border px-2 py-1">
+
+    <button type="submit" class="rounded-lg bg-blue-700 px-3 py-1 text-white">
+        Cập nhật
+    </button>
+</form>
+<form method="post" action="/cart/update" class="mb-3">
+    <input type="hidden" name="_token"
+           value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="variant_id" value="<?= (int) $item['variant_id'] ?>">
+    <input type="hidden" name="quantity" value="0">
+
+    <button type="submit" class="text-sm font-semibold text-red-700 hover:underline">
+        Xóa khỏi giỏ
+    </button>
+</form>
+                    <p>Đơn giá: <?= number_format((float) $item['unit_price'], 0, ',', '.') ?> đ</p>
+                </article>
+            <?php endforeach; ?>
+
+            <p class="mt-5 text-xl font-bold">
+                Tổng tiền: <?= number_format((float) $total, 0, ',', '.') ?> đ
+            </p>
+        <?php endif; ?>
+    </main>
+</body>
+</html>
